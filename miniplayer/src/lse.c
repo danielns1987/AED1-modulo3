@@ -13,6 +13,7 @@ typedef struct elem {
 
 typedef struct lse {
     t_elem *inicio;
+    t_elem *fim;
     int tamanho;
 } t_lse;
 
@@ -35,6 +36,7 @@ t_lse *lse_criar(void) {
         return NULL;
     }
     lista->inicio = NULL;
+    lista->fim = NULL;
     lista->tamanho = 0;
     
     return lista;
