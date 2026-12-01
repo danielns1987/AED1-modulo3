@@ -7,16 +7,14 @@ typedef struct fila {
 } t_fila;
 
 
-/* M08: implementar apenas delegando para lse_*. */
 t_fila *fila_criar(void) {
     t_fila *f = malloc(sizeof(t_fila));
-    if (f == NULL)
+    if (f == NULL) {
+        free(f);
         return NULL;
+    }
 
-    f->lista = lse_criar();
-    if (f->lista == NULL)
-        return NULL;
-        
+    f->lista = lse_criar();   
     return f;
 }
 
@@ -30,26 +28,24 @@ int fila_enfileirar(t_fila *f, void *c) {
     return 1;
 }
 
+
 void *fila_desenfileirar(t_fila *f) {
     if (f == NULL)
-        return;
+        return NULL;
     
-    t_elem *e = lse_remover_inicio(f->lista);
-    if (e != NULL)
-        return e->carga; //consertar
-
-    return NULL;
+    return lse_remover_inicio(f->lista);
 }
 
 
 void *fila_frente(const t_fila *f) {
+    if (f == NULL)
+        return NULL;
     
-    
-    //(void)f; return NULL;
+    return lse_primeiro(f->lista);
 }
 
 
 void fila_destruir(t_fila *f, void (*d)(void *)) {
     lse_destruir(f->lista, d);
     free(f);
-    }
+}
