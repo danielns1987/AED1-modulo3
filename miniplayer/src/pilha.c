@@ -1,43 +1,57 @@
 #include "pilha.h"
 #include "lse.h"
 #include <stdlib.h>
-
+ 
 typedef struct pilha {
     t_lse *lista;
-    int altura;
 } t_pilha;
-/* M06: implementar apenas delegando para lse_*. */
-
-
+ 
+ 
 t_pilha *pilha_criar(void) {
     t_pilha *p = malloc(sizeof(t_pilha));
+    if (p == NULL) {
+        return NULL;
+    }
+ 
     p->lista = lse_criar();
-    p->altura = 0;
+    if (p->lista == NULL) {   /* falha parcial: desfaz a alocacao da pilha */
+        free(p);
+        return NULL;
+    }
     return p;
 }
-
-
+ 
+ 
 int pilha_empilhar(t_pilha *p, void *c) {
-    lse_inserir_inicio(p->lista, c);
-    p->altura++;
-    return 1;
-}
-
-
-void *pilha_desempilhar(t_pilha *p) {
-    t_elem *c = lse_remover_inicio(p->lista);
-    p->altura--;
-    return c;
+    if (p == NULL) {
+        return 0;
     }
-
-
-void *pilha_topo(const t_pilha *p) {
-    t_elem *c = lse_primeiro(p->lista);
-    return c;
+    /* o topo da pilha e o inicio da lista: O(1) */
+    return lse_inserir_inicio(p->lista, c);
 }
-
-
-void pilha_destruir(t_pilha *p, t_lse_destruir_carga d) {
+ 
+ 
+void *pilha_desempilhar(t_pilha *p) {
+    if (p == NULL) {
+        return NULL;
+    }
+    return lse_remover_inicio(p->lista);
+}
+ 
+ 
+void *pilha_topo(const t_pilha *p) {
+    if (p == NULL) {
+        return NULL;
+    }
+    return lse_primeiro(p->lista);
+}
+ 
+ 
+void pilha_destruir(t_pilha *p, void (*d)(void *)) {
+    if (p == NULL) {
+        return;
+    }
     lse_destruir(p->lista, d);
     free(p);
 }
+ 
