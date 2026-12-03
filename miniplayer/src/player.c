@@ -2,11 +2,13 @@
 #include "player.h"
 #include "musica.h"
 #include "pilha.h"
+#include "fila.h"
  
 typedef struct player{
     t_musica *atual;
     t_pilha *historico;
     t_pilha *avanco;
+    t_fila *proximos;
 } t_player;
  
  
@@ -18,13 +20,14 @@ t_player *player_criar(void){
     p->atual = NULL;
     p->historico = pilha_criar();
     p->avanco = pilha_criar();
+    p->proximos = fila_criar();
     if (p->historico == NULL || p->avanco == NULL) {
         player_destruir(p);   /* pilha_destruir aceita NULL */
         return NULL;
     }
     return p;
 }
- 
+
  
 int player_reproduzir(t_player *p, t_musica *m){
     if ((p == NULL) || (m == NULL)){
@@ -50,8 +53,43 @@ int player_reproduzir(t_player *p, t_musica *m){
     p->atual = m;
     return 1;
 }
- 
- 
+
+
+int player_enfileirar(t_player *p, t_musica *m){
+    if (p == NULL || m == NULL)
+        return 0;
+    
+    return fila_enfileirar(p->proximos, m);
+}
+
+
+t_musica *player_proxima(const t_player *p){
+    if (p == 0)
+        return NULL;
+    
+    t_musica *m = fila_frente(p->proximos);
+    return m;
+}
+
+
+int player_proximo(t_player *p){
+    if (p == NULL)
+        return 0;
+    
+    if (player_proxima(p) == NULL){
+        return 0;
+    } else {
+        t_musica *m = fila_desenfileirar(p->proximos);
+        if (player_reproduzir(p, m) == 0){
+            fila_enfileirar(p->proximos, m);
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+}
+
+
 int player_anterior(t_player *p){
     if (p == NULL || p->atual == NULL) {
         return 0;
@@ -107,6 +145,7 @@ void player_destruir(t_player *p){
  
     pilha_destruir(p->historico, NULL);
     pilha_destruir(p->avanco, NULL);
+    fila_destruir(p->proximos, NULL);
     free(p);
 }
  
