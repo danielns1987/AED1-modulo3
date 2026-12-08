@@ -10,8 +10,10 @@ all: $(APP)
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(APP): src/main.c src/miniplayer.c include/miniplayer.h | $(BUILD)
-	$(CC) $(CFLAGS) src/main.c src/miniplayer.c -o $@
+LIB_SRC = src/lse.c src/musica.c src/pilha.c src/fila.c src/player.c src/persistencia.c
+
+$(APP): src/main.c src/miniplayer.c $(LIB_SRC) $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) src/main.c src/miniplayer.c $(LIB_SRC) -o $@
 
 $(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -48,3 +50,26 @@ TESTES_MISSOES := $(patsubst missoes/M%/Makefile.incremental,test_m%,$(ARQUIVOS_
 
 # Executa todos os testes das missões instaladas.
 test_missoes: $(TESTES_MISSOES)
+
+
+# -----------------------------------------------------------
+# M11: teste próprio e teste de sistema
+# -----------------------------------------------------------
+.PHONY: test_m11_proprio test_sistema test_sistema_san
+
+$(BUILD)/test_m11_proprio: tests/test_m11_proprio.c $(LIB_SRC) | $(BUILD)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined $^ -o $@
+
+test_m11_proprio: $(BUILD)/test_m11_proprio
+	./$(BUILD)/test_m11_proprio
+
+# Duas execuções + arquivo inválido + EOF, com o executável normal.
+test_sistema: $(APP)
+	sh tests/sistema_m11.sh $(APP)
+
+# O mesmo com ASan/UBSan: é a verificação de memória da aplicação.
+$(BUILD)/miniplayer_san: src/main.c src/miniplayer.c $(LIB_SRC) $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined src/main.c src/miniplayer.c $(LIB_SRC) -o $@
+
+test_sistema_san: $(BUILD)/miniplayer_san
+	sh tests/sistema_m11.sh $(BUILD)/miniplayer_san
