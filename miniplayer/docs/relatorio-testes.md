@@ -26,6 +26,7 @@
 | T11 | M08 | FIFO + lista mista (fim) | contratos e invariantes | M08: testes aprovados | concluído |
 
 | T12 | M09 | player+fila, limites | contratos | M09: testes aprovados. | concluído |
+
 | T13 | M10 | salvar/carregar, inválidos, CRLF, NUL | contratos | M10: testes passaram | concluído |
 
 | T14 | M11 | cenário integrado + round-trip | fluxo dos slides 5/6 | M11: integracao aprovada | concluído |
@@ -158,8 +159,75 @@ daniel@LAPTOP-HALO0GS1:/mnt/c/Users/dream/OneDrive/Área de Trabalho/AED1-modulo
 M10: testes passaram
 
 > M11
-daniel@LAPTOP-HALO0GS1:/mnt/c/Users/dream/OneDrive/Área de Trabalho/AED1-modulo3/miniplayer$ make test_m11
+icomp@lab03-20:~/Documentos/aed1/modulo3/AED1-modulo3/miniplayer$ make test
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_musica.c src/musica.c -o build/test_musica
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_lse.c src/lse.c -o build/test_lse
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_pilha.c src/pilha.c src/lse.c -o build/test_pilha
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_fila.c src/fila.c src/lse.c -o build/test_fila
+== build/test_musica ==
+test_musica: OK
+== build/test_lse ==
+test_lse: OK
+== build/test_pilha ==
+test_pilha: OK
+== build/test_fila ==
+test_fila: OK
+
+icomp@lab03-20:~/Documentos/aed1/modulo3/AED1-modulo3/miniplayer$ make test_missoes
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -Iinclude missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c -o build/m02_incremental
+./build/m02_incremental
+M02: teste de contrato passou.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M03/test_m03.c src/lse.c src/musica.c -o build/test_m03_incremental
+./build/test_m03_incremental
+M03: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M04/test_m04.c src/lse.c -o build/test_m04_incremental
+missoes/M04/test_m04.c: In function ‘teste_generico_musicas’:
+missoes/M04/test_m04.c:194:5: warning: missing initializer for field ‘artista’ of ‘t_musica’ {aka ‘struct musica’} [-Wmissing-field-initializers]
+  194 |     t_musica a={11,"A"}, b={22,"B"};
+      |     ^~~~~~~~
+In file included from missoes/M04/test_m04.c:5:
+include/musica.h:7:10: note: ‘artista’ declared here
+    7 |     char artista[80];
+      |          ^~~~~~~
+missoes/M04/test_m04.c:194:5: warning: missing initializer for field ‘artista’ of ‘t_musica’ {aka ‘struct musica’} [-Wmissing-field-initializers]
+  194 |     t_musica a={11,"A"}, b={22,"B"};
+      |     ^~~~~~~~
+In file included from missoes/M04/test_m04.c:5:
+include/musica.h:7:10: note: ‘artista’ declared here
+    7 |     char artista[80];
+      |          ^~~~~~~
+./build/test_m04_incremental
+M04: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M05/test_m05.c src/lse.c -o build/test_m05_incremental
+./build/test_m05_incremental
+M05: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c -o build/test_m06_incremental
+./build/test_m06_incremental
+M06: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/fila.c src/lse.c  -o build/test_m07_incremental
+./build/test_m07_incremental
+M07: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c -o build/test_m08_incremental
+./build/test_m08_incremental
+M08: testes aprovados
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c  -o build/test_m09_incremental
+./build/test_m09_incremental
+M09: testes aprovados.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M10/test_m10.c src/persistencia.c src/lse.c src/musica.c  -o build/test_m10_incremental
+./build/test_m10_incremental
+M10: testes passaram
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_incremental
 ./build/test_m11_incremental
+M11: integracao aprovada
+
+icomp@lab03-20:~/Documentos/aed1/modulo3/AED1-modulo3/miniplayer$ make test_m11
+./build/test_m11_incremental
+M11: integracao aprovada
+
+icomp@lab03-20:~/Documentos/aed1/modulo3/AED1-modulo3/miniplayer$ make test_m11_san
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_san
+ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
 M11: integracao aprovada
 
 
