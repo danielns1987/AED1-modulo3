@@ -179,6 +179,7 @@ M07: todos os testes passaram.
 - Próxima ação:
     M08
 
+
 ## Missão M08 — 30/11
 - Integrantes e papéis:
     Daniel Nunes Santos: documentação
@@ -203,4 +204,50 @@ M08: testes aprovados
 
 - Próxima ação:
     M09
+
+
+## Missão M09 — 02/12
+- Integrantes e papéis:
+    Daniel Nunes Santos: implementação
+    José Eduardo Araujo Costa Melo: documentação e evidências
+- Objetivo: integrar a fila FIFO ao player (enfileirar, proxima, proximo).
+- O que implementamos: campo t_fila *proximos no player; criação/destruição incluindo a fila.
+- Decisão técnica e justificativa: player_proximo consulta a frente antes de desenfileirar e só
+  retira após player_reproduzir sucesso ⇒ falha preserva fila e estado.
+- Problema encontrado e solução: warning -Waddress (player_proxima == NULL comparava o endereço
+  da função); corrigido para a chamada player_proxima(p).
+- Evidências de testes: make -f missoes/M09/Makefile.incremental test_m09 → M09: testes aprovados.
+- Próxima ação: M10.
+
+
+## Missão M10 — 04/12
+- Integrantes e papéis:
+    Daniel Nunes Santos: implementação
+    José Eduardo Araujo Costa Melo: documentação e evidências
+- Objetivo: persistência textual salvar/carregar com limpeza em falha.
+- O que implementamos: biblioteca_salvar (validação antes de "w") e biblioteca_carregar
+  (leitura por fgetc, CRLF/NUL/linha longa, lista parcial destruída em erro).
+- Decisão técnica e justificativa: nunca truncar um arquivo válido; carregar não toca na
+  biblioteca em uso; em falha a sessão antiga é preservada.
+- Problema encontrado e solução: nenhum bloqueante; casos inválidos cobertos pelo test_m10.
+- Evidências de testes: make -f missoes/M10/Makefile.incremental test_m10 → M10: testes passaram;
+  demonstração em duas execuções (salvar → carregar).
+- Próxima ação: M11.
+
+## Missão M11 — 07–09/12
+- Integrantes e papéis:
+    Daniel Nunes Santos: implementação (menu, sessão, Makefile)
+    José Eduardo Araujo Costa Melo: documentação, evidências e relatório
+- Objetivo: aplicação mínima integrada + testes finais; versão candidata à M12.
+- O que implementamos: menu em miniplayer.c com t_sessao; main.c mínimo; alvo da aplicação
+  no Makefile; seleção por posição; cadastro recusa ID duplicado; caminho de arquivo opcional.
+- Decisão técnica e justificativa: preparar nova biblioteca e novo player antes da troca; destruir
+  player antes da biblioteca; entrada robusta (EOF, overflow, linha longa, textos e duração válidos).
+- Problema encontrado e solução: menu refatorado ⇒ evidências de sistema regeradas com os novos
+  prompts; warning do kit M04 (-Wmissing-field-initializers) observado e NÃO alterado
+  (regra: não modificar testes do kit).
+- Evidências de testes: cenário integrado (avançar falha, fila vazia); duas execuções; arquivo
+  inválido preserva sessão; test_m11 → "M11: integracao aprovada"; sanitizers (M09, M10,
+  aplicação e test_m11_san) sem diagnósticos.
+- Próxima ação: M12 (apresentação) e commit final limpo.
 

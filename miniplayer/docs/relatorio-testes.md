@@ -15,14 +15,27 @@
 
 | T06 | M03 | lse_inserir_inicio | Ponteiro para lista e ponteiro para carga | Inteiro com resultado da operação | M03: todos os testes passaram. | Concluído |
 
-#
+| T07 | M04 | inserção fim/busca/remoção/duplicatas | ordem e tamanho corretos | M04: todos os testes passaram. | concluído |
+
+| T08 | M05 | ordenada + empates estáveis | ordem e estabilidade | M05: todos os testes passaram. | concluído |
+
+| T09 | M06 | LIFO, propriedade, NULL | contratos | M06: todos os testes passaram. | concluído |
+
+| T10 | M07 | navegação/ramificação/repetição | contratos | M07: todos os testes passaram. | concluído |
+
+| T11 | M08 | FIFO + lista mista (fim) | contratos e invariantes | M08: testes aprovados | concluído |
+
+| T12 | M09 | player+fila, limites | contratos | M09: testes aprovados. | concluído |
+| T13 | M10 | salvar/carregar, inválidos, CRLF, NUL | contratos | M10: testes passaram | concluído |
+
+| T14 | M11 | cenário integrado + round-trip | fluxo dos slides 5/6 | M11: integracao aprovada | concluído |
 
 
 ## Casos-limite
-- Estrutura vazia:
-- Estrutura com um elemento:
-- Chave inexistente:
-- Falha de alocação (discutir estratégia de simulação):
+- Estrutura vazia: listar/localizar/consumir/anterior/avançar avisam sem alterar estado.
+- Um elemento: remover início zera inicio e fim; inserções reconstroem invariantes.
+- Chave inexistente: buscar/remover retornam NULL sem alterar lista.
+- Falha de alocação: retornos 0/NULL com estado intacto e liberações parciais (criar pilha/fila/player).
 
 
 ## Memória
@@ -127,6 +140,22 @@ make: aviso: O relógio está errado. Sua compilação pode ficar incompleta.
 
 
 
+## Evidências de sistema — menu final
+Comandos: ver README (pipes com seleção por posição e Enter vazio no caminho).
+| Caso | Esperado | Obtido | Status |
+|---|---|---|---|
+| Próximo (consumir fila) | B | Tocando: id=2 \| B \| ArtistaB \| 2:00 | OK |
+| Próxima após anterior | C | Proxima: id=3 \| C \| ArtistaC \| 2:20 | OK |
+| Avançar após reproduzir C | falha | Nao ha musica para avancar. | OK |
+| Fila após consumir C | vazia | Proxima: (nenhuma) | OK |
+| Duas execuções | campos/ordem; player novo | Biblioteca carregada de biblioteca.txt (2 musica(s)); player reiniciado. + 4:00/3:00 | OK |
+| Arquivo inválido | sessão intacta | Falha ao carregar (arquivo ausente ou invalido). Sessao preservada. | OK |
+| Sessão com música + load falho | música preservada | 1 \| id=9 \| X \| Y \| 0:10 listada | OK |
+
+
+## Memória e sanitizers (slide 9)
+- san_m09, san_m10, aplicação instrumentada e test_m11_san: nenhum ERROR: AddressSanitizer,
+  runtime error ou leak. Ausência de diagnóstico não prova correção; regressão mantida.
 
 
 

@@ -180,7 +180,7 @@ Para **cada função**, preencher:
 > player_criar
 - Nome e assinatura: `t_player *player_criar(void)`
 - Pré-condições: nenhuma.
-- Pós-condições: inicializa controlador com `atual == NULL` e duas pilhas vazias (`historico` e `avanco`); se falhar parcialmente na alocação, libera recursos já criados e retorna `NULL`.
+- Pós-condições: inicializa controlador com `atual == NULL` e duas pilhas vazias (`historico` e `avanco`); se falhar parcialmente na alocação, libera recursos já criados e retorna `NULL`. *(Na M09 passou a criar também a fila `proximos`; ver "player_criar (atualizado na M09)".)*
 - Valor de retorno em sucesso/falha: ponteiro válido para `t_player` em sucesso; `NULL` em falha de alocação.
 - Quem aloca/libera a memória: aloca `t_player` e suas duas `t_pilha`s; libera recursos parciais via `player_destruir` em caso de falha.
 - Invariantes preservadas: sem `NULL` armazenado nas pilhas; `historico` e `avanco` válidos e vazios após criação.
@@ -225,7 +225,7 @@ Para **cada função**, preencher:
 > player_destruir
 - Nome e assinatura: `void player_destruir(t_player *p)`
 - Pré-condições: `p` pode ser `NULL` ou válido.
-- Pós-condições: se `p != NULL`, destrói `historico` e `avanco` com callback `NULL` e libera `t_player`; se `p == NULL`, nada faz.
+- Pós-condições: se `p != NULL`, destrói `historico` e `avanco` com callback `NULL` e libera `t_player`; se `p == NULL`, nada faz. *(Na M09 passou a destruir também a fila `proximos`; ver "player_destruir (atualizado na M09)".)*
 - Valor de retorno em sucesso/falha: `void`.
 - Quem aloca/libera a memória: libera `historico`, `avanco` e `t_player`; nunca libera as músicas (`t_musica`).
 - Invariantes preservadas: controlador e pilhas liberados sem tocar nas cargas musicais.
@@ -282,7 +282,165 @@ Para **cada função**, preencher:
 - Não vazia: `inicio != NULL`, `fim != NULL`, `fim` alcançável a partir de `inicio`, `fim->prox == NULL` e número de nós igual a `tamanho`.
 - Um único nó: `inicio == fim`.
 - Operações que alteram estrutura (`lse_criar`, `lse_inserir_inicio`, `lse_inserir_fim`, `lse_inserir_ordenado`, `lse_remover_inicio`, `lse_remover`, `lse_destruir`) mantêm essas invariantes e não alteram a lista em caso de falha.
-```[cite: 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]
+
+## M09 — Contratos de Player (fila de reprodução)
+O controlador passou a ter `t_fila *proximos` (frente → fim) além de `historico` e `avanco` (base → topo). A fila e as pilhas guardam **referências emprestadas** a `t_musica` da biblioteca e nunca armazenam `NULL`. `player_reproduzir`, `player_anterior`, `player_avancar` e `player_atual` mantêm os contratos da M07, com uma regra nova: **nenhuma delas consome a fila** (a seleção direta por `player_reproduzir` e a navegação pelas pilhas não retiram entradas de `proximos`).
+
+> player_criar (atualizado na M09)
+- Nome e assinatura: `t_player *player_criar(void)`
+- Pré-condições: nenhuma.
+- Pós-condições: inicializa o controlador com `atual == NULL`, `historico` e `avanco` vazios e `proximos` vazia; se qualquer criação falhar, `player_destruir` libera o que já foi criado (os campos ainda não criados valem `NULL` e são aceitos por `pilha_destruir` e `fila_destruir`) e a função retorna `NULL`.
+- Valor de retorno em sucesso/falha: ponteiro válido para `t_player` em sucesso; `NULL` em falha de alocação.
+- Quem aloca/libera a memória: aloca `t_player`, duas `t_pilha`s e uma `t_fila`; em falha parcial libera tudo via `player_destruir`.
+- Invariantes preservadas: após a criação, `atual == NULL` e as três estruturas existem e estão vazias; sem `NULL` armazenado nas pilhas nem na fila.
+- Testes associados: `test_m09`, `test_missoes` e teste próprio
+
+> player_enfileirar
+- Nome e assinatura: `int player_enfileirar(t_player *p, t_musica *m)`
+- Pré-condições: `p` e `m` não nulos; `m` é uma referência válida obtida pela aplicação na biblioteca (o player não cria nem copia músicas).
+- Pós-condições: em sucesso, `m` é anexada ao fim de `proximos` (via `fila_enfileirar`); não altera `atual`, `historico` nem `avanco`; duplicatas são permitidas (a mesma música pode estar várias vezes na fila); em falha, o estado permanece inalterado.
+- Valor de retorno em sucesso/falha: retorna `1` em sucesso; `0` se `p == NULL`, `m == NULL` ou se a alocação do nó falhar.
+- Quem aloca/libera a memória: aloca apenas o nó da fila (delegado a `fila_enfileirar` e `lse_inserir_fim`); não aloca nem libera `t_musica`.
+- Invariantes preservadas: ordem FIFO; sem `NULL` na fila; invariantes da LSE (incluindo `fim`) preservadas; complexidade $O(1)$.
+- Testes associados: `test_m09`, `test_missoes` e teste próprio
+
+> player_proxima
+- Nome e assinatura: `t_musica *player_proxima(const t_player *p)`
+- Pré-condições: `p` pode ser `NULL` ou válido.
+- Pós-condições: consulta a frente da fila sem retirá-la; nenhuma estrutura é modificada.
+- Valor de retorno em sucesso/falha: retorna a referência da frente da fila, ou `NULL` se `p == NULL` ou a fila estiver vazia.
+- Quem aloca/libera a memória: não aloca nem libera memória.
+- Invariantes preservadas: fila, pilhas e `atual` inalterados; complexidade $O(1)$.
+- Testes associados: `test_m09`, `test_missoes` e teste próprio
+
+> player_proximo
+- Nome e assinatura: `int player_proximo(t_player *p)`
+- Pré-condições: `p` pode ser `NULL` ou válido.
+- Pós-condições: consulta a frente `m` da fila **antes** de retirá-la; se a fila estiver vazia ou `p == NULL`, nada é alterado. Caso contrário, chama `player_reproduzir(p, m)` e, somente se ela tiver sucesso, retira exatamente uma entrada da fila. Segue o contrato de `player_reproduzir`: se `m` já é a música atual, apenas consome a entrada da fila (histórico e avanço inalterados); se `m` é outra, empilha a atual no `historico` (quando não `NULL`), esvazia `avanco` e define `atual = m`. A primeira reprodução não empilha `NULL`. Se a reprodução falhar, a fila e o estado anterior são preservados.
+- Valor de retorno em sucesso/falha: retorna `1` em sucesso; `0` se `p == NULL`, fila vazia ou falha ao empilhar no `historico`.
+- Quem aloca/libera a memória: pode alocar um nó em `historico` (via `player_reproduzir`), libera os nós de `avanco` ao esvaziá-lo e libera o nó retirado da fila; não aloca nem libera `t_musica`.
+- Invariantes preservadas: sem `NULL` nas estruturas; exatamente uma entrada consumida por chamada bem-sucedida; consumir a fila é diferente de navegar no histórico (`player_avancar` não consome a fila); complexidade $O(k+1)$, com $k$ entradas de `avanco` a limpar quando a música muda.
+- Testes associados: `test_m09`, `test_missoes` e teste próprio
+
+> player_destruir (atualizado na M09)
+- Nome e assinatura: `void player_destruir(t_player *p)`
+- Pré-condições: `p` pode ser `NULL` ou válido (inclusive parcialmente construído por `player_criar`).
+- Pós-condições: se `p != NULL`, destrói `historico`, `avanco` e `proximos` com callback `NULL` e libera `t_player`; se `p == NULL`, nada faz.
+- Valor de retorno em sucesso/falha: `void`.
+- Quem aloca/libera a memória: libera as duas pilhas, a fila e o `t_player`; nunca libera as músicas (`t_musica`), que pertencem à biblioteca.
+- Invariantes preservadas: controlador, pilhas e fila liberados sem tocar nas cargas musicais; complexidade $O(h+a+q)$ (histórico, avanço e fila).
+- Testes associados: `test_m09`, `test_missoes` e teste próprio
+
+> Preservação de estado em falha (M09)
+Os testes não simulam falha de alocação; a preservação do estado decorre da ordem das operações:
+- `player_proximo`: consulta a frente com `fila_frente` (não altera nada); depois executa `player_reproduzir`, único passo que pode falhar (`pilha_empilhar`); somente após o sucesso chama `fila_desenfileirar`, que não aloca e não falha.
+- `player_reproduzir`: empilha a música atual no `historico` **antes** de esvaziar `avanco` e de trocar `atual`; se o empilhamento falhar, nada foi alterado.
+- `player_anterior` e `player_avancar`: consultam o destino com `pilha_topo`, empilham a atual na outra pilha (passo que pode falhar) e só então desempilham a origem e trocam `atual`.
+
+## M10 — Contratos de Persistência da biblioteca
+Formato textual M10 (um registro por linha, na ordem da lista): `id;titulo;artista;duracao`, por exemplo `1;Aquarela;Toquinho;240`.
+- `id` e `duracao`: inteiros decimais no intervalo de `int`, com sinal opcional e sem espaços; `id` pode ser negativo; `duracao >= 0`.
+- `titulo` e `artista`: de 1 a 79 **bytes** (não caracteres: acentos em UTF-8 ocupam mais de um byte), sem `;`, CR, LF ou NUL.
+- Sem cabeçalho, sem escape de `;` e sem versão do formato. A ordem e as duplicatas (inclusive de `id`) são preservadas.
+- Na leitura são aceitos LF, CRLF e última linha sem quebra; um arquivo de zero bytes é uma biblioteca vazia válida. A escrita usa sempre LF.
+- Linhas vazias, campos extras ou ausentes, números inválidos ou fora do intervalo e linhas com mais de 255 bytes são rejeitados.
+- Não são persistidos: fila, histórico, avanço e música atual. Nunca são gravados ponteiros, nós nem imagens binárias de structs.
+
+> biblioteca_salvar
+- Nome e assinatura: `int biblioteca_salvar(const t_lse *biblioteca, const char *caminho)`
+- Pré-condições: `biblioteca` e `caminho` não nulos e `caminho` não vazio; as cargas são ponteiros válidos para `t_musica`, sem `NULL`.
+- Pós-condições: primeiro percorre a lista **validando** todos os registros (texto terminado em `'\0'` dentro do vetor, 1 a 79 bytes, sem `;`, CR ou LF, `duracao >= 0`, carga não nula); se algum for inválido, retorna sem abrir o arquivo, de modo que um arquivo antigo não é truncado. Em seguida abre com `"w"`, escreve cada registro como `id;titulo;artista;duracao\n` na ordem da lista, verifica cada `fprintf`, `ferror` e `fclose`. Não modifica a lista nem as músicas. Erro de E/S durante a escrita pode deixar um arquivo parcial (substituição atômica não implementada).
+- Valor de retorno em sucesso/falha: retorna `1` se todas as escritas e o fechamento tiverem sucesso; `0` em argumento inválido, registro inválido, falha ao abrir, escrever ou fechar.
+- Quem aloca/libera a memória: não aloca memória dinâmica; o `FILE *` aberto por `fopen` é fechado por `fclose` antes do retorno. Usa um contexto estático privado (`FILE *` e indicador de erro), reinicializado a cada chamada e com o ponteiro zerado ao final: solução sequencial, não reentrante e não thread-safe, porque `lse_percorrer` entrega somente a carga ao callback.
+- Invariantes preservadas: lista e músicas inalteradas; ordem e duplicatas gravadas como estão; complexidade $O(n)$ (duas passagens) com memória auxiliar $O(1)$.
+- Testes associados: `test_m10`, `test_missoes` e teste próprio; `test_m11_proprio` (salvar com registro inválido não trunca o arquivo antigo)
+
+> biblioteca_carregar
+- Nome e assinatura: `t_lse *biblioteca_carregar(const char *caminho)`
+- Pré-condições: `caminho` não nulo e não vazio.
+- Pós-condições: abre com `"r"` e lê cada linha por caracteres (`fgetc`) em um buffer de 256 bytes; excesso de tamanho ou NUL embutido é erro. Separa exatamente quatro campos sem perder campos vazios, valida cada um (`strtol` com consumo integral e verificação de intervalo; texto de 1 a 79 bytes sem CR/LF) e só então chama `musica_criar`; insere com `lse_inserir_fim`, preservando a ordem. Se a inserção falhar, destrói a música ainda não inserida. Em **qualquer** erro (linha inválida, `ferror`, falha em `fclose`, falha de memória) fecha o arquivo, destrói a lista parcial com `lse_destruir(lista, musica_destruir)` e retorna `NULL` (tudo ou nada). Não altera a biblioteca em uso.
+- Valor de retorno em sucesso/falha: ponteiro para uma **nova** `t_lse` proprietária das músicas (possivelmente vazia) em sucesso; `NULL` em argumento inválido, arquivo inexistente ou ilegível, conteúdo inválido ou falha de memória.
+- Quem aloca/libera a memória: aloca a `t_lse`, os nós e cada `t_musica` (`musica_criar`); em sucesso, o chamador passa a ser dono e deve liberar com `lse_destruir(lista, musica_destruir)`; em erro, libera tudo que alocou.
+- Invariantes preservadas: ordem e duplicatas do arquivo preservadas; nenhuma carga `NULL`; lista resultante respeita as invariantes da LSE (incluindo `fim`); complexidade $O(n)$ com inserção no fim em $O(1)$ e memória auxiliar $O(1)$ além da lista carregada.
+- Testes associados: `test_m10`, `test_missoes` e teste próprio; `test_m11_proprio` (round-trip com ID duplicado, arquivos inválidos, arquivo vazio)
+
+> Limites do formato e limpeza em falha (M10)
+- Texto não pode conter `;` (não há escape), nem CR, LF ou NUL; o limite de 79 bytes vale por campo.
+- Não há detecção de arquivo truncado por erro de E/S tardio nem controle de versão do formato.
+- Limpeza em falha de leitura: a lista parcial e todas as músicas já criadas são liberadas e a função devolve `NULL`; o chamador nunca recebe uma biblioteca incompleta.
+- Os testes não injetam falhas de alocação nem de escrita tardia.
+
+## M11 — Contratos da aplicação integrada
+A aplicação (`src/miniplayer.c`, `src/main.c`) não cria novos TADs: orquestra biblioteca (`t_lse` de `t_musica *`), player e persistência por meio de uma sessão privada `t_sessao { t_lse *biblioteca; t_player *player; }`. Todos os contratos M01–M10 permanecem; as assinaturas existentes não foram alteradas.
+
+> miniplayer_exibir_apresentacao
+- Nome e assinatura: `void miniplayer_exibir_apresentacao(void)`
+- Pré-condições: nenhuma.
+- Pós-condições: imprime o banner do projeto; comportamento preservado da missão anterior.
+- Valor de retorno em sucesso/falha: `void`.
+- Quem aloca/libera a memória: não aloca nem libera memória.
+- Invariantes preservadas: interface preservada.
+- Testes associados: `test_missoes`
+
+> miniplayer_executar
+- Nome e assinatura: `int miniplayer_executar(void)`
+- Pré-condições: `stdin` legível; fim de entrada (EOF) é aceito.
+- Pós-condições: cria biblioteca vazia e player vazio; processa comandos do menu até a opção `0` ou EOF; entradas inválidas (opção, número, texto, posição, linha com mais de 255 bytes) são recusadas com mensagem, sem encerrar a aplicação. Ao encerrar, destrói o **player antes** da biblioteca (`player_destruir` e depois `lse_destruir(biblioteca, musica_destruir)`). **Não salva automaticamente ao sair**: salvar é sempre explícito (opção 11).
+- Valor de retorno em sucesso/falha: `0` em execução normal (inclusive EOF); `1` se a sessão inicial não puder ser criada (libera o que foi criado).
+- Quem aloca/libera a memória: aloca a sessão (biblioteca e player) e libera ambas ao final; as músicas pertencem à biblioteca e são liberadas por `musica_destruir` apenas em `lse_destruir` da biblioteca.
+- Invariantes preservadas: durante o laço, `biblioteca` e `player` são não nulos; toda música referenciada pelo player (`atual`, `historico`, `avanco`, `proximos`) pertence à biblioteca corrente; como a aplicação **não exclui músicas**, não há referência pendente.
+- Testes associados: `sistema_m11.sh`, `test_m11_san`
+
+> Cadastro de música (opção 1)
+- Nome e assinatura: `static void cmd_cadastrar(t_sessao *s)`
+- Pré-condições: sessão válida.
+- Pós-condições: lê ID, título, artista e duração; recusa ID que já exista na biblioteca (`lse_buscar` por ID), ID não numérico ou fora do intervalo de `int`, título ou artista vazios, com mais de 79 bytes ou contendo `;`, e duração negativa ou inválida. As regras de texto e duração são as mesmas exigidas por `biblioteca_salvar`, logo toda música cadastrada pode ser salva. Em sucesso, cria a música com `musica_criar` e insere no fim com `lse_inserir_fim`; se a inserção falhar, destrói a música ainda não inserida.
+- Valor de retorno em sucesso/falha: `void`; informa o resultado por mensagem; em qualquer recusa a biblioteca fica inalterada.
+- Quem aloca/libera a memória: aloca a `t_musica` e passa a posse à biblioteca em caso de sucesso; libera-a imediatamente se a inserção falhar.
+- Invariantes preservadas: IDs únicos entre as músicas cadastradas na sessão; tamanho da biblioteca cresce em 1 somente em sucesso.
+- Testes associados: `sistema_m11.sh`
+
+> Localizar por ID e distinção de IDs duplicados (opção 3) e seleção por posição
+- Nome e assinatura: `static void cmd_localizar(const t_sessao *s)`; `static t_musica *musica_na_posicao(const t_lse *, int pos)`; `static t_musica *pedir_musica(const t_sessao *s)`
+- Pré-condições: sessão válida; posição inteira de 1 a `lse_tamanho(biblioteca)`.
+- Pós-condições: localizar percorre a lista e mostra **todas** as ocorrências do ID, cada uma com sua posição (1 a n); se houver mais de uma, avisa que o ID está duplicado; se não houver nenhuma, informa. Não altera a biblioteca. IDs duplicados só podem vir de um arquivo carregado, pois o formato M10 preserva duplicatas e não exige unicidade. A **posição** na biblioteca é o que distingue músicas de mesmo ID e é a chave usada para selecionar e enfileirar. `musica_na_posicao` devolve `NULL` para posição menor que 1 ou maior que o tamanho.
+- Valor de retorno em sucesso/falha: `void` (mensagens) para localizar; `pedir_musica` devolve a referência à música ou `NULL` com mensagem se a entrada for inválida.
+- Quem aloca/libera a memória: não aloca nem libera memória; a referência devolvida pertence à biblioteca. Usa um contexto estático privado nos percursos (`lse_percorrer` só entrega a carga), sequencial e não reentrante.
+- Invariantes preservadas: biblioteca inalterada.
+- Testes associados: `sistema_m11.sh`
+
+> Operações do player no menu (opções 4, 5, 6, 7, 8, 9 e 10)
+- Selecionar (4): obtém a música por posição e chama `player_reproduzir`; enfileirar (6): obtém por posição e chama `player_enfileirar`; atual (5): `player_atual`; próxima (7): `player_proxima`; consumir fila (8): `player_proximo`; anterior (9): `player_anterior`; avançar (10): `player_avancar`.
+- Pré-condições: sessão válida; as posições devem existir na biblioteca.
+- Pós-condições: cada comando delega ao TAD correspondente, mantendo o contrato da M07 ou da M09, e traduz o retorno em mensagem. Estruturas vazias são tratadas sem encerrar: atual ou próxima inexistente mostram `(nenhuma)`; consumir com fila vazia informa `Fila vazia`; anterior ou avançar sem destino informam que não há música. Consumir verifica `player_proxima` antes de `player_proximo` para distinguir fila vazia de falha de alocação. Apenas selecionar e consumir a fila mudam a música atual; enfileirar não muda.
+- Valor de retorno em sucesso/falha: `void`; falha de um TAD preserva o estado conforme os contratos acima.
+- Quem aloca/libera a memória: o player só empresta referências; nenhuma música é criada nem liberada por esses comandos.
+- Invariantes preservadas: sem `NULL` nas estruturas do player; o cenário integrado (A; enfileirar B e C; próximo → B; anterior → A; próxima continua C; avançar → B; anterior → A; próximo → C; avançar falha; fila vazia) produz exatamente a sequência da simulação da M09.
+- Testes associados: `test_m11`, `test_m11_san`, `test_m11_proprio`, `sistema_m11.sh`
+
+> Salvar (opção 11)
+- Nome e assinatura: `static void cmd_salvar(const t_sessao *s)`
+- Pré-condições: sessão válida; caminho informado ou Enter para o padrão `biblioteca.txt` (relativo ao diretório de execução).
+- Pós-condições: chama `biblioteca_salvar`; em falha informa que a sessão foi mantida. Não altera biblioteca nem player; fila e histórico não são persistidos.
+- Valor de retorno em sucesso/falha: `void`; mensagem de sucesso ou falha.
+- Quem aloca/libera a memória: não aloca nem libera memória.
+- Invariantes preservadas: sessão inalterada; arquivo antigo preservado se a validação falhar.
+- Testes associados: `test_m11`, `test_m11_proprio`, `sistema_m11.sh`
+
+> Carregar (opção 12)
+- Nome e assinatura: `static void cmd_carregar(t_sessao *s)`
+- Pré-condições: sessão válida; caminho informado ou Enter para o padrão `biblioteca.txt`.
+- Pós-condições: prepara **tudo antes de trocar**: (1) `biblioteca_carregar` cria uma nova biblioteca; (2) `player_criar` cria um novo player vazio. Se (1) falhar, nada mais é feito; se (2) falhar, a nova biblioteca é destruída com `musica_destruir`; nos dois casos a sessão antiga continua intacta. Se ambos tiverem sucesso, destrói o player antigo, depois a biblioteca antiga e só então substitui os ponteiros. Após o sucesso, o player começa vazio (sem atual, histórico, avanço ou fila).
+- Valor de retorno em sucesso/falha: `void`; informa sucesso com a quantidade de músicas ou falha com "Sessao preservada".
+- Quem aloca/libera a memória: a nova biblioteca e o novo player são alocados antes da troca; o player e a biblioteca antigos são liberados na ordem player → biblioteca; nenhuma referência do novo player aponta para a biblioteca antiga.
+- Invariantes preservadas: em qualquer falha, biblioteca e player antigos intactos; em sucesso, ordem e duplicatas do arquivo mantidas; sem referências pendentes.
+- Testes associados: `test_m11` (recarga pelas APIs), `test_m11_proprio`, `sistema_m11.sh` (duas execuções e arquivo inválido)
+
+> Invariantes da sessão (M11)
+- A biblioteca possui as músicas; o player apenas empresta referências.
+- Ordem de destruição: player antes da biblioteca (no encerramento e na troca por carga).
+- A aplicação não oferece exclusão de músicas; se fosse oferecida, seria necessário garantir que nenhuma referência no player (atual, histórico, avanço ou fila) permanecesse apontando para a música removida.
+- Fila, histórico e música atual não são persistidos.
 
 
 ## Invariantes da LSE
