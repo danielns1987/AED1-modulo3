@@ -42,7 +42,6 @@
 Registrar comandos de compilação, ferramentas utilizadas e problemas corrigidos.
 
 > M01:
-
 make
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude src/main.c src/miniplayer.c -o build/miniplayer
 
@@ -69,9 +68,7 @@ make build/test_musica && ./build/test_musica
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_musica.c src/musica.c -o build/test_musica
 test_musica: OK
 
-
 > M02:
-
 make -f missoes/M02/MakeFile.incremental test_m02
 cc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c -o build/m02_incremental
 ./build/m02_incremental
@@ -83,17 +80,35 @@ cc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M02/TESTE_INCREMENTAL_
 ./build/m02_incremental
 M02: teste de contrato passou.
 
-
 > M03:
 make -f missoes/M03/Makefile.incremental test_m03
 ./build/test_m03_incremental
 M03: todos os testes passaram.
 
-
 > M04
 make -f missoes/M04/Makefile.incremental test_m04
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M04/test_m04.c src/lse.c -o build/test_m04_incremental
 M04: todos os testes passaram.
+
+Obs: Na primeira execução do teste da M04, o compilador dá o seguinte alerta:
+missoes/M04/test_m04.c: In function ‘teste_generico_musicas’:
+missoes/M04/test_m04.c:194:5: warning: missing initializer for field ‘artista’ of ‘t_musica’ {aka ‘struct musica’} [-Wmissing-field-initializers]
+  194 |     t_musica a={11,"A"}, b={22,"B"};
+      |     ^~~~~~~~
+In file included from missoes/M04/test_m04.c:5:
+include/musica.h:7:10: note: ‘artista’ declared here
+    7 |     char artista[80];
+      |          ^~~~~~~
+missoes/M04/test_m04.c:194:5: warning: missing initializer for field ‘artista’ of ‘t_musica’ {aka ‘struct musica’} [-Wmissing-field-initializers]
+  194 |     t_musica a={11,"A"}, b={22,"B"};
+      |     ^~~~~~~~
+include/musica.h:7:10: note: ‘artista’ declared here
+    7 |     char artista[80];
+      |          ^~~~~~~
+
+Causa: na linha 194 do test_m04.c, o teste cria as músicas com t_musica a={11,"A"}, b={22,"B"};. Isso preenche só id e titulo, mas o t_musica do seu musica.h tem quatro campos: id, titulo, artista e duracao. A flag -Wextra, que o Makefile usa, liga o -Wmissing-field-initializers, que avisa quando um inicializador posicional deixa campos de fora. O C preenche os campos que faltam com zero, então o resultado é correto. Por isso o GCC reclama duas vezes, uma para a e outra para b.
+
+Apesar desse "Warning", os testes passam normalmente.
 
 > M05
 make -f missoes/M05/Makefile.incremental test_m05
@@ -118,7 +133,6 @@ make -f missoes/M08/Makefile.incremental test_m08
 ./build/test_m08_incremental
 M08: testes aprovados
 
-
 > M09
 make -f missoes/M09/Makefile.incremental test_m09
 make: ** Aviso: O arquivo 'missoes/M09/Makefile.incremental' está com a hora 4550 s adiantada
@@ -137,6 +151,16 @@ cc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude  missoes/M09/test_m09.c src/pl
 ./build/test_m09_incremental
 M09: testes aprovados.
 make: aviso: O relógio está errado. Sua compilação pode ficar incompleta.
+
+> M10
+daniel@LAPTOP-HALO0GS1:/mnt/c/Users/dream/OneDrive/Área de Trabalho/AED1-modulo3/miniplayer$ make test_m10
+./build/test_m10_incremental
+M10: testes passaram
+
+> M11
+daniel@LAPTOP-HALO0GS1:/mnt/c/Users/dream/OneDrive/Área de Trabalho/AED1-modulo3/miniplayer$ make test_m11
+./build/test_m11_incremental
+M11: integracao aprovada
 
 
 

@@ -179,7 +179,6 @@ M07: todos os testes passaram.
 - Próxima ação:
     M08
 
-
 ## Missão M08 — 30/11
 - Integrantes e papéis:
     Daniel Nunes Santos: documentação
@@ -205,7 +204,6 @@ M08: testes aprovados
 - Próxima ação:
     M09
 
-
 ## Missão M09 — 02/12
 - Integrantes e papéis:
     Daniel Nunes Santos: implementação
@@ -218,7 +216,6 @@ M08: testes aprovados
   da função); corrigido para a chamada player_proxima(p).
 - Evidências de testes: make -f missoes/M09/Makefile.incremental test_m09 → M09: testes aprovados.
 - Próxima ação: M10.
-
 
 ## Missão M10 — 04/12
 - Integrantes e papéis:

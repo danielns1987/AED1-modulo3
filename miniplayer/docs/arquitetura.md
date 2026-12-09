@@ -29,16 +29,20 @@ main → miniplayer(menu/sessão) → { player → (pilha, fila) ; persistencia 
 - *Preparar antes de trocar (M10/M11):* carregar cria nova biblioteca e novo player antes de
   destruir os antigos; falha em qualquer passo preserva a sessão; player destruído antes da biblioteca.
 - *Validar antes de truncar (M10):* percurso de validação antes do fopen("w").
-- *IDs duplicados (M11):* cadastro recusa ID repetido; duplicatas vindas de arquivo são
-  distinguidas pela POSIÇÃO na listagem; seleção/enfileiramento por posição.
+- *IDs duplicados (M11):* cadastro recusa ID repetido; duplicatas vindas de arquivo são distinguidas pela POSIÇÃO na listagem; seleção/enfileiramento por posição.
 
 
 ## Complexidades
-inserir_inicio/remover_inicio/primeiro O(1); inserir_fim O(1);
-buscar/remover/ordenado/percorrer O(n); pilha e fila O(1); anterior/avancar O(1);
-reproduzir O(k) (k = avanço); proximo O(k+1); salvar/carregar O(n).
+inserir_inicio/remover_inicio/primeiro O(1);
+inserir_fim O(1);
+buscar/remover/ordenado/percorrer O(n); 
+pilha e fila O(1); 
+anterior/avancar O(1);
+reproduzir O(k) (k = avanço); 
+proximo O(k+1); 
+salvar/carregar O(n).
 
 
 ## Limitações reais
-Seleção por posição O(n); sem exclusão de músicas; truncamento M01; sanitizer limpo
+Seleção por posição O(n); sem exclusão de músicas; sanitizer limpo
 não é prova de correção.
