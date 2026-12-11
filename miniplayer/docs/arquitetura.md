@@ -16,18 +16,12 @@ main → miniplayer(menu/sessão) → { player → (pilha, fila) ; persistencia 
 
 
 ## Decisões técnicas
-- *Por que void *?* Genericidade: a LSE não conhece t_musica; o tipo entra por
-  callbacks (visitar, comparar, destruir). Zero código de música em lse.c.
-- *Quem é dono das cargas?* A biblioteca (LSE). lse_destruir(biblioteca, musica_destruir)
-  libera nós e músicas; pilha/fila/player usam callback NULL (referências emprestadas).
-- *Referências compartilhadas?* Empréstimo sem posse: remover da fila/pilha devolve a
-  carga sem liberá-la; nunca excluir música referenciada (exclusão não oferecida no menu).
-- *Quando adicionar fim?* M08: inserção no fim passou de O(n) para O(1); invariantes
-  revisados em todas as mutações (vazia: inicio=fim=NULL; um nó: inicio==fim; fim->prox==NULL).
-- *Consulta antes de modificar:* player_proximo/anterior/avancar consultam topo/frente
-  antes de qualquer remoção; o passo que aloca (empilhar) vem primeiro ⇒ falha preserva estado.
-- *Preparar antes de trocar (M10/M11):* carregar cria nova biblioteca e novo player antes de
-  destruir os antigos; falha em qualquer passo preserva a sessão; player destruído antes da biblioteca.
+- *Por que void *?* Genericidade: a LSE não conhece t_musica; o tipo entra por callbacks (visitar, comparar, destruir). Zero código de música em lse.c.
+- *Quem é dono das cargas?* A biblioteca (LSE). lse_destruir(biblioteca, musica_destruir) libera nós e músicas; pilha/fila/player usam callback NULL (referências emprestadas).
+- *Referências compartilhadas?* Empréstimo sem posse: remover da fila/pilha devolve a carga sem liberá-la; nunca excluir música referenciada (exclusão não oferecida no menu).
+- *Quando adicionar fim?* M08: inserção no fim passou de O(n) para O(1); invariantes revisados em todas as mutações (vazia: inicio=fim=NULL; um nó: inicio==fim; fim->prox==NULL).
+- *Consulta antes de modificar:* player_proximo/anterior/avancar consultam topo/frente antes de qualquer remoção; o passo que aloca (empilhar) vem primeiro ⇒ falha preserva estado.
+- *Preparar antes de trocar (M10/M11):* carregar cria nova biblioteca e novo player antes de destruir os antigos; falha em qualquer passo preserva a sessão; player destruído antes da biblioteca.
 - *Validar antes de truncar (M10):* percurso de validação antes do fopen("w").
 - *IDs duplicados (M11):* cadastro recusa ID repetido; duplicatas vindas de arquivo são distinguidas pela POSIÇÃO na listagem; seleção/enfileiramento por posição.
 

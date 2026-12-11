@@ -29,7 +29,7 @@
 
 | T13 | M10 | salvar/carregar, inválidos, CRLF, NUL | contratos | M10: testes passaram | concluído |
 
-| T14 | M11 | cenário integrado + round-trip | fluxo dos slides 5/6 | M11: integracao aprovada | concluído |
+| T14 | M11 | cenário integrado + round-trip | missoes anteriores | M11: integracao aprovada | concluído |
 
 
 ## Casos-limite
